@@ -1,4 +1,4 @@
-# Ubuntu 26.04 LTS · Legion, XMG und ThinkPad X1 Carbon Gen 14
+# Ubuntu 26.04 LTS · Legion, XMG, ThinkPad X1 Carbon, X1 Yoga und T1g Gen 9
 
 Das gemeinsame Setup v6 übernimmt die Pakete aus Legion v3 und X1 v9 für Ubuntu Desktop auf amd64.
 
@@ -16,6 +16,8 @@ Von einem anderen Arbeitsverzeichnis aus funktioniert auch `bash /pfad/zum/Proje
 
 Beim Start fragt das Setup nach Betterbird (Flathub) und Threema Desktop Beta (offizielle Flatpak-Referenz). Auf Lenovo-Geräten mit erkanntem T99W696 (PCI 17cb:0308) kommt die Frage nach dem FCC/SAR-Unlock hinzu. Mit **j** installieren, mit **Enter** überspringen. Überspringen behält bereits installierte Apps und einen vorhandenen Unlock. Die Auswahl lässt sich beim nächsten Start ergänzen.
 
+Beim T1g Gen 9 werden RTX 5070 Laptop GPU und Snapdragon X61 unabhängig voneinander geprüft. Ubuntu wählt den empfohlenen NVIDIA-Treiber für die sichtbare GPU. Bei abweichender Modemkennung zeigt die Hardware-Diagnose im Wartungsmenü Qualcomm-PCI-Geräte einschließlich Subsystemkennung.
+
 Der Lenovo-Installer v4.0.0 enthält auch Lenovos Suspend-Fix. Bei bereits funktionierendem Mobilfunk kann der Schritt übersprungen werden. Nach einer Erstinstallation des Unlocks neu starten. WWAN-Diagnose, Modemaktivierung und Hersteller-Uninstaller sind im Wartungsmenü verfügbar.
 
 ## Fester Desktop
@@ -30,7 +32,7 @@ Ptyxis ist das Standardterminal für den angemeldeten Benutzer in Ubuntu und Sto
 
 Das Setup setzt die Favoriten beim Aufruf für den angemeldeten Benutzer. Die ThinkPad-Erkennung nutzt die Modellangaben der Firmware und funktioniert auch ohne WWAN.
 
-| Platz | ThinkPads (Carbon und Yoga) | Gaming-Notebooks (Legion und XMG) |
+| Platz | ThinkPads (Carbon, Yoga und T1g) | Gaming-Notebooks (Legion und XMG) |
 |---|---|---|
 | 1 | Firefox | Firefox |
 | 2 | Betterbird | Steam |

@@ -18,8 +18,10 @@ iw dev
 while read -r iface; do iw dev "$iface" link; done < <(iw dev | awk '$1=="Interface"{print $2}')
 vainfo
 journalctl --no-pager -b -k --grep='(?i)nvidia|nouveau|NVRM|firmware' -n 60 || true
+echo 'Qualcomm-PCI-Geräte mit Geräte- und Subsystemkennung'
+lspci -nnv -d 17cb: | sed -n '/^[^[:space:]]/p; /Subsystem:/p'
+if command -v mmcli >/dev/null; then mmcli -L; fi
 if has_wwan; then
-    mmcli -L
     rfkill list
     lsusb
     apt-cache policy lenovo-fccunlock lenovo-cfgservice
