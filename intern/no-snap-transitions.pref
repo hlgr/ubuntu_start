@@ -1,0 +1,16 @@
+# Block known Ubuntu DEB-to-Snap wrappers, not snapd itself.
+# 2026-11-25; intended primarily for Ubuntu 24.04/26.04 LTS.
+# Version-specific rules preserve native packages with other versions.
+Package: firefox firefox-locale-* thunderbird thunderbird-locale-* thunderbird-l10n-* chromium-browser chromium-browser-l10n chromium-chromedriver chromium-codecs-ffmpeg chromium-codecs-ffmpeg-extra
+Pin: version *snap*
+Pin-Priority: -1
+
+# Older Chromium wrappers (Ubuntu 22.04).
+Package: chromium-browser chromium-browser-l10n chromium-chromedriver chromium-codecs-ffmpeg chromium-codecs-ffmpeg-extra
+Pin: version 1:85.0.4183.83-0ubuntu2*
+Pin-Priority: -1
+
+# Explicit snap wrappers; preserve native fwupd and lxd-client.
+Package: fwupd-snap lxd-installer snapcraft-examples snapcraft-parser
+Pin: release o=Ubuntu
+Pin-Priority: -1
