@@ -19,10 +19,11 @@ def chatgpt_launcher():
     files = subprocess.check_output(["dpkg-query", "-L", "chatgpt"], text=True)
     launchers = [Path(line) for line in files.splitlines()
                  if line.startswith("/usr/share/applications/") and line.endswith(".desktop")]
+    visible = {app.get_id() for app in Gio.AppInfo.get_all() if app.should_show()}
     for path in sorted(launchers, key=lambda path: path.name.lower() != "chatgpt.desktop"):
-        app = Gio.DesktopAppInfo.new_from_filename(str(path))
-        if app and not app.get_nodisplay():
-            return path.relative_to("/usr/share/applications").as_posix().replace("/", "-")
+        desktop_id = path.relative_to("/usr/share/applications").as_posix().replace("/", "-")
+        if desktop_id in visible:
+            return desktop_id
     raise SystemExit("Kein sichtbarer ChatGPT-Starter im installierten DEB gefunden.")
 
 

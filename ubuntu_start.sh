@@ -53,7 +53,7 @@ menu() {
             8) sudo update-alternatives --config x-terminal-emulator ;;
             9) part 08-stock-gnome ;;
             10) restore_theme ;;
-            11) if ask 'Eigene GNOME-/Multimedia-Kürzel sichern und zurücksetzen?'; then part 09-gnome-shortcuts; fi ;;
+            11) part 09-gnome-shortcuts ;;
             12) read -erp 'Ordner der Tastenkürzel-Sicherung (absoluter Pfad): ' dir; part 09-gnome-shortcuts --restore "$dir" ;;
             13) sudo rm -f /etc/apt/apt.conf.d/99-no-translations ;;
             14) sudo rm -f /etc/apt/preferences.d/no-snap-transitions.pref ;;
@@ -121,10 +121,10 @@ else
 fi
 
 step Spotify-v3 flatpak install --system --noninteractive -y flathub com.spotify.Client
-step Design-v4 part 08-stock-gnome
-step Shortcuts-v4 part 09-gnome-shortcuts
-step Terminal-v4 part desktop-profil
-if [[ $betterbird == ja ]]; then flatpak install --system --noninteractive -y flathub eu.betterbird.Betterbird; fi
+part 08-stock-gnome
+part 09-gnome-shortcuts
+part desktop-profil
+if [[ $betterbird == ja ]] && ! flatpak info --system eu.betterbird.Betterbird >/dev/null 2>&1; then flatpak install --system --noninteractive -y flathub eu.betterbird.Betterbird; fi
 if [[ $threema == ja ]] && ! flatpak info --system ch.threema.threema-desktop >/dev/null 2>&1; then part threema; fi
 if [[ $fcc == ja ]]; then step FCC-v4 part 07-wwan; fi
 /usr/bin/python3 "$parts/gnome-favoriten.py"

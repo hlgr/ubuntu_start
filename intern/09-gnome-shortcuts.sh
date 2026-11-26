@@ -10,12 +10,8 @@ if [[ ${1:-} == --restore ]]; then
   echo 'Tastenkürzel wiederhergestellt.'; exit 0
 fi
 [[ $# == 0 ]] || { echo 'Aufruf: ohne Argumente oder --restore ORDNER' >&2; exit 1; }
-backup=$(mktemp -d "$HOME/gnome-shortcuts-backup-$(date +%Y%m%d-%H%M%S)-XXXXXX")
-for i in "${!paths[@]}"; do dconf dump "${paths[$i]}" > "$backup/$i.dconf"; done
-printf 'Sicherung: %s\n' "$backup"
-for path in "${paths[@]}"; do dconf reset -f "$path"; done
 set_key() {
-  if gsettings list-keys "$1" | grep -Fxq "$2"; then gsettings set "$1" "$2" "$3"; else printf 'Nicht verfügbar: %s %s\n' "$1" "$2" >&2; fi
+  if gsettings list-keys "$1" | grep -Fx "$2" >/dev/null; then gsettings set "$1" "$2" "$3"; else printf 'Nicht verfügbar: %s %s\n' "$1" "$2" >&2; fi
 }
 set_key org.gnome.mutter.keybindings toggle-tiled-left "['<Super>Left']"
 set_key org.gnome.mutter.keybindings toggle-tiled-right "['<Super>Right']"
@@ -25,4 +21,4 @@ set_key org.gnome.desktop.wm.keybindings switch-applications "['<Super>Tab', '<A
 set_key org.gnome.desktop.wm.keybindings switch-applications-backward "['<Shift><Super>Tab', '<Shift><Alt>Tab']"
 set_key org.gnome.shell.keybindings toggle-application-view "['<Super>a']"
 set_key org.gnome.settings-daemon.plugins.media-keys screensaver "['<Super>l']"
-printf 'Fertig. Bei Bedarf ab- und wieder anmelden.\nRückgängig: bash %q --restore %q\n' "$0" "$backup"
+echo 'GNOME-Tastenkürzel gesetzt.'

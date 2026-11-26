@@ -20,7 +20,7 @@ Der Lenovo-Installer v4.0.0 enthält auch Lenovos Suspend-Fix. Bei bereits funkt
 
 ## Fester Desktop
 
-Stock-GNOME mit Adwaita und Cantarell, die Super-Pfeil-Tastenkürzel, das schwarze Ptyxis-Standardprofil mit weißer Schrift in Monospace 11 sowie klassisches Touchpad-Scrollen sind feste Bestandteile. Beim ersten Einrichten der Kürzel werden die bisherigen Tastenkürzel einschließlich eigener Multimedia-Belegungen vor dem Ersetzen gesichert. Für die GNOME-Sitzung nach dem Abmelden über das Zahnrad **GNOME** wählen.
+Stock-GNOME mit Adwaita und Cantarell, die Super-Pfeil-Tastenkürzel, das schwarze Ptyxis-Standardprofil mit weißer Schrift in Monospace 11 sowie klassisches Touchpad-Scrollen sind feste Bestandteile. Jeder normale Durchlauf setzt die acht vorgesehenen Tastenkürzel einzeln. Eigene Multimedia-Belegungen und weitere Tastenkürzel bleiben erhalten. Es entstehen keine neuen Shortcut-Sicherungen. Für die GNOME-Sitzung nach dem Abmelden über das Zahnrad **GNOME** wählen.
 
 Spotify wird auf allen Geräten installiert. Abgeschlossene X1- und Legion-Einrichtungen erhalten die Ergänzungen. Bei einer frischen Installation werden die Paketquellen vor einem gemeinsamen APT-Update und der Pakettransaktion vorbereitet. Zusätzliche Treiber- und Herstellerinstallationen sowie fehlende Basiswerkzeuge können weitere Aufrufe oder Eingaben erfordern.
 
@@ -72,4 +72,4 @@ Das Wartungsmenü mit Updates, Firmwareprüfung, Standby-Test, Diagnose und Rüc
 bash ubuntu_start.sh --menue
 ```
 
-Firmwareupdates separat am Netzteil bestätigen. Vor dem Entfernen des Firefox-Snaps das Profil im neuen Firefox prüfen und bei Bedarf migrieren. Für die Wiederherstellung der Tastenkürzel den vom Skript ausgegebenen Sicherungsordner auswählen.
+Firmwareupdates separat am Netzteil bestätigen. Vor dem Entfernen des Firefox-Snaps das Profil im neuen Firefox prüfen und bei Bedarf migrieren. Vorhandene Shortcut-Sicherungen früherer Versionen lassen sich über das Wartungsmenü wiederherstellen.
