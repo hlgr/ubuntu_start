@@ -15,6 +15,22 @@ step() {
     "$@"
     touch "$state/$name"
 }
+install_yt_dlp() (
+    set -e
+    target=/usr/local/bin/yt-dlp
+    tmp=$(mktemp -d)
+    staged=
+    trap 'rm -rf -- "$tmp"; if [[ -n $staged ]]; then sudo rm -f -- "$staged"; fi' EXIT
+    curl -fsSL --retry 3 https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux -o "$tmp/yt-dlp"
+    chmod 755 "$tmp/yt-dlp"
+    "$tmp/yt-dlp" --ignore-config --version
+    if [[ -x $target ]] && cmp -s "$tmp/yt-dlp" "$target"; then exit 0; fi
+    sudo install -d /usr/local/bin
+    staged=$(sudo mktemp /usr/local/bin/.yt-dlp.XXXXXXXX)
+    sudo install -m 755 "$tmp/yt-dlp" "$staged"
+    sudo mv -fT -- "$staged" "$target"
+    staged=
+)
 firmware() {
     local rc=0
     fwupdmgr get-devices || return $?
@@ -41,10 +57,10 @@ modem() {
 }
 menu() {
     local choice dir
-    select choice in 'Hardware-Diagnose' 'Updates (APT, Flatpak, Snap)' 'Firmware prüfen' 'Firmware installieren' 'Standby testen' 'Firefox-Snap entfernen' 'Firefox-Snap installieren' 'Systemalternative x-terminal-emulator wählen' 'Stock-GNOME einrichten' 'GNOME-Design wiederherstellen' 'Tastenkürzel einrichten' 'Tastenkürzel wiederherstellen' 'APT-Sprachlisten zurücksetzen' 'Snap-Pin entfernen' 'GNOME-Paketpriorität zurücksetzen' 'Mozilla-Quelle entfernen' 'WWAN-Modem aktivieren' 'ModemManager neu starten' 'WWAN-Unlock entfernen' 'Beenden'; do
+    select choice in 'Hardware-Diagnose' 'Updates (APT, Flatpak, Snap, yt-dlp)' 'Firmware prüfen' 'Firmware installieren' 'Standby testen' 'Firefox-Snap entfernen' 'Firefox-Snap installieren' 'Systemalternative x-terminal-emulator wählen' 'Stock-GNOME einrichten' 'GNOME-Design wiederherstellen' 'Tastenkürzel einrichten' 'Tastenkürzel wiederherstellen' 'APT-Sprachlisten zurücksetzen' 'Snap-Pin entfernen' 'GNOME-Paketpriorität zurücksetzen' 'Mozilla-Quelle entfernen' 'WWAN-Modem aktivieren' 'ModemManager neu starten' 'WWAN-Unlock entfernen' 'Beenden'; do
         case $REPLY in
             1) part 03-diagnose ;;
-            2) sudo nala upgrade; sudo flatpak update --system; sudo snap refresh ;;
+            2) sudo nala upgrade; sudo flatpak update --system; sudo snap refresh; install_yt_dlp ;;
             3) firmware ;;
             4) firmware; if ask 'Netzteil angeschlossen und angebotene Firmware jetzt installieren?'; then fwupdmgr update; fi ;;
             5) if ask 'Jetzt in Standby wechseln?'; then systemctl suspend; fi ;;
@@ -80,6 +96,7 @@ if [[ ${1:-} == --artcraft ]]; then
     touch "$state/ArtCraft"
     exit
 fi
+if [[ ${1:-} == --yt-dlp ]]; then install_yt_dlp; exit; fi
 if [[ ${1:-} == --menue ]]; then menu; exit; fi
 trap 'echo "Zum Fortsetzen erneut bash ubuntu_start.sh aufrufen." >&2' ERR
 betterbird=nein
@@ -120,6 +137,7 @@ else
     if ! (set -e; firmware); then echo 'Firmwareprüfung später über das Menü wiederholen.'; fi
 fi
 
+install_yt_dlp
 step Spotify-v3 flatpak install --system --noninteractive -y flathub com.spotify.Client
 part 08-stock-gnome
 part 09-gnome-shortcuts
