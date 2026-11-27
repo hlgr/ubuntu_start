@@ -15,22 +15,35 @@ step() {
     "$@"
     touch "$state/$name"
 }
-install_yt_dlp() (
+install_downloader_binary() (
     set -e
-    target=/usr/local/bin/yt-dlp
+    local name=$1 url=$2
+    shift 2
+    target=/usr/local/bin/$name
     tmp=$(mktemp -d)
     staged=
     trap 'rm -rf -- "$tmp"; if [[ -n $staged ]]; then sudo rm -f -- "$staged"; fi' EXIT
-    curl -fsSL --retry 3 https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux -o "$tmp/yt-dlp"
-    chmod 755 "$tmp/yt-dlp"
-    "$tmp/yt-dlp" --ignore-config --version
-    if [[ -x $target ]] && cmp -s "$tmp/yt-dlp" "$target"; then exit 0; fi
+    curl -fsSL --retry 3 "$url" -o "$tmp/$name"
+    chmod 755 "$tmp/$name"
+    "$tmp/$name" "$@" --version
+    if [[ -x $target ]] && cmp -s "$tmp/$name" "$target"; then exit 0; fi
     sudo install -d /usr/local/bin
-    staged=$(sudo mktemp /usr/local/bin/.yt-dlp.XXXXXXXX)
-    sudo install -m 755 "$tmp/yt-dlp" "$staged"
+    staged=$(sudo mktemp "/usr/local/bin/.$name.XXXXXXXX")
+    sudo install -m 755 "$tmp/$name" "$staged"
     sudo mv -fT -- "$staged" "$target"
     staged=
 )
+install_yt_dlp() {
+    install_downloader_binary yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux --ignore-config
+}
+install_downloaders() {
+    local release_tag
+    install_yt_dlp
+    release_tag=$(curl -fsSL --retry 3 https://codeberg.org/api/v1/repos/mikf/gallery-dl/releases/latest |
+        python3 -c 'import json, sys; print(json.load(sys.stdin)["tag_name"])')
+    [[ $release_tag =~ ^v[0-9]+([.][0-9]+)+$ ]] || die "Unerwartete gallery-dl-Version: $release_tag"
+    install_downloader_binary gallery-dl "https://codeberg.org/mikf/gallery-dl/releases/download/$release_tag/gallery-dl.bin"
+}
 install_jdownloader() {
     local app=org.jdownloader.JDownloader
     if ! command -v flatpak >/dev/null; then
@@ -88,10 +101,10 @@ modem() {
 }
 menu() {
     local choice dir
-    select choice in 'Hardware-Diagnose' 'Updates (APT, Flatpak, Snap, yt-dlp)' 'Firmware prüfen' 'Firmware installieren' 'Standby testen' 'Firefox-Snap entfernen' 'Firefox-Snap installieren' 'Systemalternative x-terminal-emulator wählen' 'Stock-GNOME einrichten' 'GNOME-Design wiederherstellen' 'Tastenkürzel einrichten' 'Tastenkürzel wiederherstellen' 'APT-Sprachlisten zurücksetzen' 'Snap-Pin entfernen' 'GNOME-Paketpriorität zurücksetzen' 'Mozilla-Quelle entfernen' 'WWAN-Modem aktivieren' 'ModemManager neu starten' 'WWAN-Unlock entfernen' 'Beenden'; do
+    select choice in 'Hardware-Diagnose' 'Updates (APT, Flatpak, Snap, yt-dlp, gallery-dl)' 'Firmware prüfen' 'Firmware installieren' 'Standby testen' 'Firefox-Snap entfernen' 'Firefox-Snap installieren' 'Systemalternative x-terminal-emulator wählen' 'Stock-GNOME einrichten' 'GNOME-Design wiederherstellen' 'Tastenkürzel einrichten' 'Tastenkürzel wiederherstellen' 'APT-Sprachlisten zurücksetzen' 'Snap-Pin entfernen' 'GNOME-Paketpriorität zurücksetzen' 'Mozilla-Quelle entfernen' 'WWAN-Modem aktivieren' 'ModemManager neu starten' 'WWAN-Unlock entfernen' 'Beenden'; do
         case $REPLY in
             1) part 03-diagnose ;;
-            2) sudo nala upgrade; sudo flatpak update --system; sudo snap refresh; install_yt_dlp ;;
+            2) sudo nala upgrade; sudo flatpak update --system; sudo snap refresh; install_downloaders ;;
             3) firmware ;;
             4) firmware; if ask 'Netzteil angeschlossen und angebotene Firmware jetzt installieren?'; then fwupdmgr update; fi ;;
             5) if ask 'Jetzt in Standby wechseln?'; then systemctl suspend; fi ;;
@@ -127,6 +140,7 @@ if [[ ${1:-} == --artcraft ]]; then
     touch "$state/ArtCraft"
     exit
 fi
+if [[ ${1:-} == --downloader ]]; then install_downloaders; exit; fi
 if [[ ${1:-} == --yt-dlp ]]; then install_yt_dlp; exit; fi
 if [[ ${1:-} == --jdownloader ]]; then install_jdownloader; exit; fi
 if [[ ${1:-} == --menue ]]; then menu; exit; fi
@@ -169,7 +183,7 @@ else
     if ! (set -e; firmware); then echo 'Firmwareprüfung später über das Menü wiederholen.'; fi
 fi
 
-install_yt_dlp
+install_downloaders
 install_jdownloader
 step Spotify-v3 flatpak install --system --noninteractive -y flathub com.spotify.Client
 part 08-stock-gnome
