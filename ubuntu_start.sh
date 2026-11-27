@@ -31,6 +31,37 @@ install_yt_dlp() (
     sudo mv -fT -- "$staged" "$target"
     staged=
 )
+install_jdownloader() {
+    local app=org.jdownloader.JDownloader
+    if ! command -v flatpak >/dev/null; then
+        sudo apt-get update --error-on=any
+        sudo apt-get install -y --no-remove flatpak
+    fi
+    flatpak remote-add --system --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+    flatpak install --system --noninteractive --or-update flathub "$app"
+
+    python3 - "$HOME/.var/app/$app/data/jdownloader/cfg" <<'PY'
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+directory = Path(sys.argv[1])
+directory.mkdir(parents=True, exist_ok=True)
+config = directory / "org.jdownloader.settings.GraphicalUserInterfaceSettings.json"
+settings = json.loads(config.read_text()) if config.exists() else {}
+ads = (
+    "bannerenabled", "specialdealsenabled", "specialdealoboomdialogvisibleonstartup",
+    "premiumalertetacolumnenabled", "premiumalertspeedcolumnenabled", "premiumalerttaskcolumnenabled",
+)
+if any(settings.get(key) is not False for key in ads):
+    settings.update(dict.fromkeys(ads, False))
+    with tempfile.NamedTemporaryFile(mode="w", dir=directory, delete=False) as tmp:
+        json.dump(settings, tmp, ensure_ascii=False, indent=2)
+        tmp.write("\n")
+    Path(tmp.name).replace(config)
+PY
+}
 firmware() {
     local rc=0
     fwupdmgr get-devices || return $?
@@ -97,6 +128,7 @@ if [[ ${1:-} == --artcraft ]]; then
     exit
 fi
 if [[ ${1:-} == --yt-dlp ]]; then install_yt_dlp; exit; fi
+if [[ ${1:-} == --jdownloader ]]; then install_jdownloader; exit; fi
 if [[ ${1:-} == --menue ]]; then menu; exit; fi
 trap 'echo "Zum Fortsetzen erneut bash ubuntu_start.sh aufrufen." >&2' ERR
 betterbird=nein
@@ -138,6 +170,7 @@ else
 fi
 
 install_yt_dlp
+install_jdownloader
 step Spotify-v3 flatpak install --system --noninteractive -y flathub com.spotify.Client
 part 08-stock-gnome
 part 09-gnome-shortcuts
