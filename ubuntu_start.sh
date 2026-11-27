@@ -19,19 +19,16 @@ install_downloader_binary() (
     set -e
     local name=$1 url=$2
     shift 2
-    target=/usr/local/bin/$name
-    tmp=$(mktemp -d)
-    staged=
-    trap 'rm -rf -- "$tmp"; if [[ -n $staged ]]; then sudo rm -f -- "$staged"; fi' EXIT
-    curl -fsSL --retry 3 "$url" -o "$tmp/$name"
-    chmod 755 "$tmp/$name"
-    "$tmp/$name" "$@" --version
-    if [[ -x $target ]] && cmp -s "$tmp/$name" "$target"; then exit 0; fi
-    sudo install -d /usr/local/bin
-    staged=$(sudo mktemp "/usr/local/bin/.$name.XXXXXXXX")
-    sudo install -m 755 "$tmp/$name" "$staged"
-    sudo mv -fT -- "$staged" "$target"
-    staged=
+    local bin="$HOME/.local/bin" staged target
+    mkdir -p -- "$bin"
+    target="$bin/$name"
+    staged=$(mktemp "$bin/.$name.XXXXXXXX")
+    trap 'rm -f -- "$staged"' EXIT
+    curl -fsSL --retry 3 "$url" -o "$staged"
+    chmod 755 "$staged"
+    "$staged" "$@" --version
+    if [[ -x $target ]] && cmp -s "$staged" "$target"; then exit 0; fi
+    mv -fT -- "$staged" "$target"
 )
 install_yt_dlp() {
     install_downloader_binary yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux --ignore-config
