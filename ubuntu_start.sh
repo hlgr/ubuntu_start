@@ -142,6 +142,33 @@ if [[ ${1:-} == --yt-dlp ]]; then install_yt_dlp; exit; fi
 if [[ ${1:-} == --jdownloader ]]; then install_jdownloader; exit; fi
 if [[ ${1:-} == --menue ]]; then menu; exit; fi
 trap 'echo "Zum Fortsetzen erneut bash ubuntu_start.sh aufrufen." >&2' ERR
+
+x1state=${XDG_STATE_HOME:-$HOME/.local/state}/x1-ubuntu-setup/v8
+extra=(gnome-shell-ubuntu-extensions vanilla-gnome-desktop gnome-sushi showtime adwaita-icon-theme gnome-backgrounds fonts-cantarell ptyxis fastfetch cifs-utils nfs-common)
+if has_wwan; then extra+=(modemmanager libmbim-utils libqmi-utils git pciutils usbutils dmidecode); fi
+x1_only=ja
+if has_nvidia; then x1_only=nein; fi
+first_setup=ja
+if [[ -f $state/fertig-v4 || -f $state/fertig-v3 || ( -f $state/fertig && -f $state/ArtCraft && -f $state/Gaming-Pakete ) || ( -f $x1state/fertig && $x1_only == ja ) ]]; then
+    first_setup=nein
+    extra+=(mesa-vulkan-drivers mangohud vulkan-tools mokutil libvulkan1:i386)
+    if ! has_nvidia; then extra+=(mesa-vulkan-drivers:i386); fi
+    if [[ -f $x1state/fertig && ! -f $state/fertig-v4 && ! -f $x1state/ArtCraft && ! -f $state/ArtCraft ]]; then
+        part artcraft
+        extra+=(artcraft-launcher photocraft lightcraft pdfcraft wordcraft deckcraft gridcraft)
+    fi
+fi
+if [[ $first_setup == nein || -f $state/Systempakete-v5 ]]; then
+    missing=()
+    for pkg in "${extra[@]}"; do
+        if [[ $(dpkg-query -W -f='${db:Status-Status}' "$pkg" 2>/dev/null || true) != installed ]]; then missing+=("$pkg"); fi
+    done
+    sudo apt-get update --error-on=any
+    sudo apt-get -y --no-remove --no-install-recommends --with-new-pkgs upgrade "${missing[@]}"
+else
+    step Systempakete-v5 part systempakete "${extra[@]}"
+fi
+
 betterbird=nein
 threema=nein
 fcc=nein
@@ -153,29 +180,7 @@ else
     echo 'Lenovo-FCC übersprungen (kein Lenovo mit T99W696 erkannt).'
 fi
 
-x1state=${XDG_STATE_HOME:-$HOME/.local/state}/x1-ubuntu-setup/v8
-extra=(gnome-shell-ubuntu-extensions vanilla-gnome-desktop gnome-sushi showtime adwaita-icon-theme gnome-backgrounds fonts-cantarell ptyxis fastfetch cifs-utils nfs-common)
-if has_wwan; then extra+=(modemmanager libmbim-utils libqmi-utils); fi
-if [[ $fcc == ja ]]; then extra+=(git pciutils usbutils dmidecode); fi
-x1_only=ja
-if has_nvidia; then x1_only=nein; fi
-if [[ -f $state/fertig-v4 || -f $state/fertig-v3 || ( -f $state/fertig && -f $state/ArtCraft && -f $state/Gaming-Pakete ) || ( -f $x1state/fertig && $x1_only == ja ) ]]; then
-    extra+=(mesa-vulkan-drivers mangohud vulkan-tools mokutil libvulkan1:i386)
-    if ! has_nvidia; then extra+=(mesa-vulkan-drivers:i386); fi
-    if [[ -f $x1state/fertig && ! -f $state/fertig-v4 && ! -f $x1state/ArtCraft && ! -f $state/ArtCraft ]]; then
-        part artcraft
-        extra+=(artcraft-launcher photocraft lightcraft pdfcraft wordcraft deckcraft gridcraft)
-    fi
-    missing=()
-    for pkg in "${extra[@]}"; do
-        if [[ $(dpkg-query -W -f='${db:Status-Status}' "$pkg" 2>/dev/null || true) != installed ]]; then missing+=("$pkg"); fi
-    done
-    if (( ${#missing[@]} )); then
-        sudo apt-get update --error-on=any
-        sudo apt-get install -y --no-remove --no-install-recommends "${missing[@]}"
-    fi
-else
-    step Systempakete-v5 part systempakete "${extra[@]}"
+if [[ $first_setup == ja ]]; then
     step Desktop-Apps-v4 part desktop-apps
     if ! (set -e; firmware); then echo 'Firmwareprüfung später über das Menü wiederholen.'; fi
 fi
