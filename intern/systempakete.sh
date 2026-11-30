@@ -28,13 +28,13 @@ if ! grep -RqsE '^([[:space:]]*deb |URIs:).*repo\.nordvpn\.com/deb/nordvpn' /etc
     echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/nordvpn.asc] https://repo.nordvpn.com/deb/nordvpn/debian stable main' > "$tmp/nordvpn.list"
     sudo install -m 644 "$tmp/nordvpn.list" /etc/apt/sources.list.d/nordvpn.list
 fi
+sudo apt-get update --error-on=any
+bash check-firefox.sh
 wget -O "$tmp/chatgpt.deb" https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb
 wget -O "$tmp/steam.deb" https://repo.steampowered.com/steam/archive/stable/steam_latest.deb
 chmod 644 "$tmp"/*.deb
 [[ $(dpkg-deb -f "$tmp/chatgpt.deb" Package) == chatgpt ]]
 [[ $(dpkg-deb -f "$tmp/steam.deb" Package) == steam-launcher ]]
-sudo apt-get update --error-on=any
-bash check-firefox.sh
 gpu=()
 if has_nvidia; then
     recommended=$(LC_ALL=C NO_COLOR=1 ubuntu-drivers list --recommended || true)
