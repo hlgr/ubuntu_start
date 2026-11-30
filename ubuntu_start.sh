@@ -143,9 +143,21 @@ if [[ ${1:-} == --jdownloader ]]; then install_jdownloader; exit; fi
 if [[ ${1:-} == --menue ]]; then menu; exit; fi
 trap 'echo "Zum Fortsetzen erneut bash ubuntu_start.sh aufrufen." >&2' ERR
 
+betterbird=nein
+threema=nein
+fcc=nein
+if ask 'Betterbird installieren?'; then betterbird=ja; fi
+if ask 'Threema Desktop Beta installieren?'; then threema=ja; fi
+if has_wwan; then
+    if ask 'Lenovo FCC/SAR-Unlock mit Lenovo-Suspend-Fix installieren?'; then fcc=ja; fi
+else
+    echo 'Lenovo-FCC übersprungen (kein Lenovo mit T99W696 erkannt).'
+fi
+
 x1state=${XDG_STATE_HOME:-$HOME/.local/state}/x1-ubuntu-setup/v8
 extra=(gnome-shell-ubuntu-extensions vanilla-gnome-desktop gnome-sushi showtime adwaita-icon-theme gnome-backgrounds fonts-cantarell ptyxis fastfetch cifs-utils nfs-common)
-if has_wwan; then extra+=(modemmanager libmbim-utils libqmi-utils git pciutils usbutils dmidecode); fi
+if has_wwan; then extra+=(modemmanager libmbim-utils libqmi-utils); fi
+if [[ $fcc == ja ]]; then extra+=(git pciutils usbutils dmidecode); fi
 x1_only=ja
 if has_nvidia; then x1_only=nein; fi
 first_setup=ja
@@ -167,17 +179,6 @@ if [[ $first_setup == nein || -f $state/Systempakete-v5 ]]; then
     sudo apt-get -y --no-remove --no-install-recommends --with-new-pkgs upgrade "${missing[@]}"
 else
     step Systempakete-v5 part systempakete "${extra[@]}"
-fi
-
-betterbird=nein
-threema=nein
-fcc=nein
-if ask 'Betterbird installieren?'; then betterbird=ja; fi
-if ask 'Threema Desktop Beta installieren?'; then threema=ja; fi
-if has_wwan; then
-    if ask 'Lenovo FCC/SAR-Unlock mit Lenovo-Suspend-Fix installieren?'; then fcc=ja; fi
-else
-    echo 'Lenovo-FCC übersprungen (kein Lenovo mit T99W696 erkannt).'
 fi
 
 if [[ $first_setup == ja ]]; then
