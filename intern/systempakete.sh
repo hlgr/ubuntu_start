@@ -47,7 +47,13 @@ if has_nvidia; then
         echo 'Keine passende GBM-Version für amd64 und i386 ohne Downgrade. Bitte die Ubuntu-Paketquellen prüfen.' >&2
         exit 1
     fi
-    gpu+=("libgbm1:amd64=$gbm_version" "libgbm1:i386=$gbm_version")
+    # Die Mesa-Bibliotheken sind untereinander an dieselbe Version gebunden.
+    gpu+=("libgbm1:amd64=$gbm_version" "libgbm1:i386=$gbm_version"
+          "mesa-libgallium:amd64=$gbm_version" "mesa-libgallium:i386=$gbm_version")
+    while read -r pkg arch; do
+        gpu+=("$pkg:$arch=$gbm_version")
+    done < <(dpkg-query -W -f='${source:Package} ${Package} ${Architecture} ${db:Status-Status}\n' |
+        awk '$1=="mesa" && $4=="installed" && ($3=="amd64" || $3=="i386") && $2!="libgbm1" && $2!="mesa-libgallium" {print $2, $3}')
     recommended=$(sudo env LC_ALL=C NO_COLOR=1 ubuntu-drivers list --recommended || true)
     driver=$(grep -Eo 'nvidia-driver-[0-9]+(-open)?([[:space:]]|$)' <<< "$recommended" | awk '{print $1}' | sort -u || true)
     if [[ $driver =~ ^nvidia-driver-([0-9]+)(-open)?$ ]]; then
@@ -85,4 +91,12 @@ if dpkg-query -W -f='${Package} ${db:Status-Status}\n' 'libavcodec[0-9]*' 2>/dev
     awk '$2=="installed" {found=1} END {exit !found}'; then
     opts=()
 fi
-sudo apt-get "${opts[@]}" dist-upgrade "${packages[@]}" "${gpu[@]}" "$@" "$tmp/chatgpt.deb" "$tmp/steam.deb"
+transaction=(dist-upgrade "${packages[@]}" "${gpu[@]}" "$@" "$tmp/chatgpt.deb" "$tmp/steam.deb")
+if ! sudo apt-get -s "${opts[@]}" "${transaction[@]}" > "$tmp/apt-plan" 2>&1; then
+    cat "$tmp/apt-plan" >&2
+    apt-cache policy libgbm1:{amd64,i386} mesa-libgallium:{amd64,i386} libllvm22:{amd64,i386}
+    echo 'Zurückgehaltene Pakete (apt-mark showhold):'
+    apt-mark showhold
+    exit 1
+fi
+sudo apt-get "${opts[@]}" "${transaction[@]}"
