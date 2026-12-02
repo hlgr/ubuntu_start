@@ -37,7 +37,18 @@ chmod 644 "$tmp"/*.deb
 [[ $(dpkg-deb -f "$tmp/steam.deb" Package) == steam-launcher ]]
 gpu=()
 if has_nvidia; then
-    recommended=$(LC_ALL=C NO_COLOR=1 ubuntu-drivers list --recommended || true)
+    # Steam benötigt dieselbe GBM-Version für beide Architekturen.
+    gbm_version=$(LC_ALL=C apt-cache policy libgbm1:i386 | awk '$1=="Candidate:" {print $2}')
+    gbm_installed=$(dpkg-query -W -f='${Version}' libgbm1:amd64 2>/dev/null || true)
+    if [[ -z $gbm_version || $gbm_version == "(none)" ]] ||
+        ! LC_ALL=C apt-cache madison libgbm1:amd64 | awk -F'|' -v v="$gbm_version" '{gsub(/[[:space:]]/, "", $2); if ($2==v) found=1} END {exit !found}' ||
+        { [[ -n $gbm_installed ]] && dpkg --compare-versions "$gbm_version" lt "$gbm_installed"; }; then
+        apt-cache policy libgbm1:amd64 libgbm1:i386
+        echo 'Keine passende GBM-Version für amd64 und i386 ohne Downgrade. Bitte die Ubuntu-Paketquellen prüfen.' >&2
+        exit 1
+    fi
+    gpu+=("libgbm1:amd64=$gbm_version" "libgbm1:i386=$gbm_version")
+    recommended=$(sudo env LC_ALL=C NO_COLOR=1 ubuntu-drivers list --recommended || true)
     driver=$(grep -Eo 'nvidia-driver-[0-9]+(-open)?([[:space:]]|$)' <<< "$recommended" | awk '{print $1}' | sort -u || true)
     if [[ $driver =~ ^nvidia-driver-([0-9]+)(-open)?$ ]]; then
         branch=${BASH_REMATCH[1]}
