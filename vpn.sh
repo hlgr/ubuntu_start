@@ -14,7 +14,7 @@ for field in "$server" "$remote_id" "$local_id"; do
 done
 
 missing=()
-for pkg in network-manager-strongswan strongswan-nm; do
+for pkg in network-manager-strongswan strongswan-nm remmina remmina-plugin-rdp remmina-plugin-secret; do
     if [[ $(dpkg-query -W -f='${db:Status-Status}' "$pkg" 2>/dev/null || true) != installed ]]; then
         missing+=("$pkg")
     fi
