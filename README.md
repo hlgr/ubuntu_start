@@ -1,3 +1,5 @@
+**[CachyOS und Arch Linux mit GNOME](cachyos/README.md)** · Die drei Arch-Skripte liegen im Ordner `cachyos`. Die folgende Anleitung gilt für Ubuntu.
+
 # Ubuntu 26.04 LTS · Legion, XMG, ThinkPad X1 Carbon, X1 Yoga und T1g Gen 9
 
 Das gemeinsame Setup v6 übernimmt die Pakete aus Legion v3 und X1 v9 für Ubuntu Desktop auf amd64.
